@@ -184,11 +184,13 @@ public class PinTooltips implements ClientModInitializer {
 						var position = focused.position();
 						focused.setPosition(screen1.width, screen1.height, position.x() + deltaX, position.y() + deltaY);
 					}
-					return true;
+					// The pinned tooltip was moved already, so the screen must not react to this drag as well.
+					return false;
 				} else if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE && service.hovered != null) {
 					service.unpin(service.hovered);
 				}
-				return false;
+				// Everything else belongs to the screen (scrollbars, sliders, ...), let it through.
+				return true;
 			});
 
 			ScreenEvents.remove(screen).register(_ -> {
