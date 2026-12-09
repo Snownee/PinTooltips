@@ -59,6 +59,7 @@ public class PinTooltipsService {
 			Font font,
 			List<ClientTooltipComponent> components,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			ItemStack itemStack,
 			@Nullable ClientTooltipComponent image,
 			long autoPinnedTimestamp) {
@@ -73,6 +74,7 @@ public class PinTooltipsService {
 					new Vector2d(position),
 					components,
 					style,
+					extraSpaceAfterFirstLine,
 					Minecraft.getInstance().getWindow().getGuiScaledWidth(),
 					Minecraft.getInstance().getWindow().getGuiScaledHeight(),
 					font,

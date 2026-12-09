@@ -32,6 +32,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 	private final Vector2i size;
 	private final List<ClientTooltipComponent> components;
 	private final @Nullable Identifier style;
+	private final boolean extraSpaceAfterFirstLine;
 	private final ItemStack itemStack;
 	private @Nullable ClientTooltipComponent image;
 	private final @Nullable DummyHoveredSlot hoveredSlot;
@@ -45,6 +46,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 			Vector2i size,
 			List<ClientTooltipComponent> components,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			long autoPinnedTimestamp,
 			ItemStack itemStack,
 			@Nullable ClientTooltipComponent image,
@@ -54,6 +56,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 		this.size = size;
 		this.components = components;
 		this.style = style;
+		this.extraSpaceAfterFirstLine = extraSpaceAfterFirstLine;
 		this.autoPinnedTimestamp = autoPinnedTimestamp;
 		this.itemStack = itemStack;
 		this.image = image;
@@ -66,6 +69,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 			Vector2d position,
 			List<ClientTooltipComponent> components,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			int screenWidth,
 			int screenHeight,
 			Font font,
@@ -78,6 +82,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 				new Vector2i(),
 				components,
 				style,
+				extraSpaceAfterFirstLine,
 				autoPinnedTimestamp,
 				itemStack,
 				image,
@@ -114,7 +119,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 		if (hoveredSlot != null) {
 			graphics.pin_tooltips$setRenderingItemStack(hoveredSlot.getItem());
 		}
-		context.tooltip(font, components(), (int) position().x(), (int) position().y(), this, style);
+		context.tooltip(font, components(), (int) position().x(), (int) position().y(), this, style, extraSpaceAfterFirstLine);
 		graphics.pin_tooltips$setRenderingPinned(false);
 
 		if (inContainer) {

@@ -76,6 +76,7 @@ dependencies {
     runtimeOnly("maven.modrinth:prism-lib:${prism_version}")
     runtimeOnly("maven.modrinth:iceberg:${iceberg_version}")
     runtimeOnly("maven.modrinth:jei:${jei_version}")
+    runtimeOnly("maven.modrinth:mezzconfig:${mezzconfig_version}")
 
 //    runtimeOnly("maven.modrinth:equipment-compare:1.3.12-fabric,1.21")
 

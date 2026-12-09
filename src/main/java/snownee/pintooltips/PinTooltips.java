@@ -61,7 +61,7 @@ public class PinTooltips implements ClientModInitializer {
 
 	public static final KeyMapping GRAB_KEY = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"key.pin_tooltips.pin",
-			InputConstants.Type.KEYSYM,
+			InputConstants.Type.KEYBOARD,
 			InputConstants.KEY_LALT,
 			KeyMapping.Category.MISC
 	));
@@ -297,6 +297,7 @@ public class PinTooltips implements ClientModInitializer {
 			Font font,
 			List<ClientTooltipComponent> components,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			Vector2ic position,
 			@Nullable TooltipLayout layout) {
 		var service = PinTooltipsService.INSTANCE;
@@ -318,7 +319,7 @@ public class PinTooltips implements ClientModInitializer {
 			if (delay >= 0) {
 				hasTooltipInThisFrame = true;
 				if (lastMouseMovedTime > 0 && time - lastMouseMovedTime >= delay) {
-					service.pin(layout, position, font, components, style, itemStack, image, time);
+					service.pin(layout, position, font, components, style, extraSpaceAfterFirstLine, itemStack, image, time);
 				}
 			}
 			return;
@@ -335,7 +336,7 @@ public class PinTooltips implements ClientModInitializer {
 			return;
 		}
 
-		service.pin(layout, position, font, components, style, itemStack, image, -1);
+		service.pin(layout, position, font, components, style, extraSpaceAfterFirstLine, itemStack, image, -1);
 	}
 
 	public static void onRenderFrame(GuiGraphicsExtractor graphics, int x, int y, int width, int height, @Nullable Identifier style) {

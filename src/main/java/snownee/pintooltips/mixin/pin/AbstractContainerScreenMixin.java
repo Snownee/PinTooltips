@@ -54,7 +54,7 @@ public class AbstractContainerScreenMixin implements PTContainerScreen {
 			method = "extractTooltip",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"))
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"))
 	private void pin_tooltips$grabItem(
 			GuiGraphicsExtractor graphics,
 			Font font,
@@ -63,6 +63,7 @@ public class AbstractContainerScreenMixin implements PTContainerScreen {
 			int xo,
 			int yo,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			Operation<Void> original,
 			@Local(name = "item") ItemStack item) {
 		PinnedTooltip tooltip = PinTooltipsService.INSTANCE.autoPinnedTooltip();
@@ -70,6 +71,6 @@ public class AbstractContainerScreenMixin implements PTContainerScreen {
 			return;
 		}
 		PTGuiGraphics.of(graphics).pin_tooltips$setRenderingItemStack(item);
-		original.call(graphics, font, texts, optionalImage, xo, yo, style);
+		original.call(graphics, font, texts, optionalImage, xo, yo, style, extraSpaceAfterFirstLine);
 	}
 }

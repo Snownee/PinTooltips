@@ -51,10 +51,10 @@ public class GuiGraphicsMixin implements PTGuiGraphics {
 
 	@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 	@Inject(
-			method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V",
+			method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Z)V"))
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V"))
 	private void pin_tooltips$renderTooltip$grabImage(
 			Font font,
 			List<Component> texts,
@@ -62,6 +62,7 @@ public class GuiGraphicsMixin implements PTGuiGraphics {
 			int xo,
 			int yo,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			CallbackInfo ci,
 			@Local(name = "components") List<ClientTooltipComponent> components) {
 		if (optionalImage.isPresent() && !components.isEmpty()) {
@@ -80,13 +81,14 @@ public class GuiGraphicsMixin implements PTGuiGraphics {
 			int yo,
 			ClientTooltipPositioner positioner,
 			@Nullable Identifier style,
+			boolean extraSpaceAfterFirstLine,
 			CallbackInfo ci,
 			@Local(name = "positionedTooltip") Vector2ic positionedTooltip
 	) {
-		PinTooltips.onRenderTooltip((GuiGraphicsExtractor) (Object) this, font, lines, style, positionedTooltip, null);
+		PinTooltips.onRenderTooltip((GuiGraphicsExtractor) (Object) this, font, lines, style, extraSpaceAfterFirstLine, positionedTooltip, null);
 	}
 
-	@WrapMethod(method = "setTooltipForNextFrameInternal")
+	@WrapMethod(method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V")
 	private void pin_tooltips$avoidRenderWhenOperating(
 			Font font,
 			List<ClientTooltipComponent> lines,
@@ -95,15 +97,16 @@ public class GuiGraphicsMixin implements PTGuiGraphics {
 			ClientTooltipPositioner positioner,
 			@Nullable Identifier style,
 			boolean replaceExisting,
+			boolean extraSpaceAfterFirstLine,
 			Operation<Void> original) {
 		if (PinTooltipsService.INSTANCE.hovered == null || pin_tooltips$renderingPinned || pin_tooltips$renderingPinnedEvent) {
-			original.call(font, lines, xo, yo, positioner, style, replaceExisting);
+			original.call(font, lines, xo, yo, positioner, style, replaceExisting, extraSpaceAfterFirstLine);
 		}
 		pin_tooltips$clearRenderingItemStack();
 	}
 
 	@WrapOperation(
-			method = "setTooltipForNextFrameInternal",
+			method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V",
 			at = @At(
 					value = "FIELD",
 					opcode = Opcodes.PUTFIELD,
