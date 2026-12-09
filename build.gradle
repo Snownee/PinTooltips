@@ -66,13 +66,12 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-//    api("me.shedaniel.cloth:cloth-config-fabric:15.0.140") {
-//        exclude(group: "net.fabricmc.fabric-api")
-//    }
-
     // Dev-only mods for compatibility testing (not shipped with the mod)
     runtimeOnly("com.terraformersmc:modmenu:${modmenu_version}")
     runtimeOnly("maven.modrinth:placeholder-api:${placeholder_api_version}")
+    runtimeOnly("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+    }
     runtimeOnly("maven.modrinth:legendary-tooltips:${legendary_tooltips_version}")
     runtimeOnly("maven.modrinth:prism-lib:${prism_version}")
     runtimeOnly("maven.modrinth:iceberg:${iceberg_version}")
