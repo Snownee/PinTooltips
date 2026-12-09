@@ -276,7 +276,7 @@ public class PinTooltips implements ClientModInitializer {
 		}
 		if (!missingEnchantments.isEmpty()) {
 			String msg = "Missing enchantment descriptions: %s".formatted(missingEnchantments);
-			Minecraft.getInstance().getChatListener().handleSystemMessage(Component.literal(msg).withStyle(ChatFormatting.DARK_RED), false);
+			Minecraft.getInstance().gui.chatListener().handleSystemMessage(Component.literal(msg).withStyle(ChatFormatting.DARK_RED), false);
 		}
 		List<Identifier> missingEffects = Lists.newArrayList();
 		for (Holder.Reference<MobEffect> holder : registryAccess.lookupOrThrow(Registries.MOB_EFFECT).listElements().toList()) {
@@ -286,7 +286,7 @@ public class PinTooltips implements ClientModInitializer {
 		}
 		if (!missingEffects.isEmpty()) {
 			String msg = "Missing status effect descriptions: %s".formatted(missingEffects);
-			Minecraft.getInstance().getChatListener().handleSystemMessage(Component.literal(msg).withStyle(ChatFormatting.DARK_RED), false);
+			Minecraft.getInstance().gui.chatListener().handleSystemMessage(Component.literal(msg).withStyle(ChatFormatting.DARK_RED), false);
 		}
 		PinTooltipsConfig.hideMissingDescriptions = oHide;
 		LOGGER.info("Translations validated.");
@@ -365,7 +365,7 @@ public class PinTooltips implements ClientModInitializer {
 
 	public static boolean shouldShowTooltips(Screen screen) {
 		// Avoid rendering tooltips when there are multiple screens open
-		return Minecraft.getInstance().screen == screen;
+		return Minecraft.getInstance().gui.screen() == screen;
 	}
 
 	public static void renderTooltipFrame(

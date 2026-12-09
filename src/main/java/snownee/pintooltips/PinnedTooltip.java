@@ -207,7 +207,7 @@ public final class PinnedTooltip implements ClientTooltipPositioner {
 	}
 
 	public @Nullable Slot itemSlot() {
-		if (!itemStack.isEmpty() && Minecraft.getInstance().screen instanceof AbstractContainerScreen<?> screen) {
+		if (!itemStack.isEmpty() && Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) {
 			for (Slot slot : screen.getMenu().slots) {
 				if (slot.getItem() == itemStack) {
 					return slot;
