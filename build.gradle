@@ -16,7 +16,7 @@ base {
 neoForge {
     // We currently only support NeoForge versions later than 21.0.x
     // See https://projects.neoforged.net/neoforged/neoforge for the latest updates
-    version = "26.1.2.77"
+    version = project.neoforge_version
 
     // Validate AT files and raise errors when they have invalid targets
     // This option is false by default, but turning it on is recommended
@@ -108,7 +108,7 @@ dependencies {
 
     compileOnly "maven.modrinth:just-enough-effect-descriptions-jeed:1.21-2.2.16-neoforge"
     implementation "maven.modrinth:jade:26.1.1+neoforge"
-    implementation(annotationProcessor("maven.modrinth:kiwi:26.0.7+neoforge"))
+    implementation(annotationProcessor("maven.modrinth:kiwi:${project.kiwi_version}"))
 }
 
 processResources {
@@ -169,5 +169,74 @@ publishMods {
         optional("jade")
         optional("more-enchantment-info")
         optional("just-enough-effect-descriptions-jeed")
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 版本巡检：只报告，不改任何文件。用法：gradlew checkUpdates
+// ---------------------------------------------------------------------------
+def httpText = { String url ->
+    def conn = new URL(url).openConnection()
+    conn.setRequestProperty('User-Agent', 'PinTooltips-build (gradle checkUpdates)')
+    conn.connectTimeout = 15000
+    conn.readTimeout = 30000
+    conn.inputStream.getText('UTF-8')
+}
+
+// "0.155.3+26.1.2+3.5.10" / "26.1.2.130" 之类都拆成可比较的数字序列
+def numKey = { String v -> v.tokenize('+.-').findAll { it ==~ /\d+/ }.collect { it as int } }
+
+def cmpKey = { List a, List b ->
+    for (int i = 0; i < Math.min(a.size(), b.size()); i++) {
+        if (a[i] != b[i]) return a[i] <=> b[i]
+    }
+    return a.size() <=> b.size()
+}
+
+def newestOf = { List cands -> cands ? cands.sort(false) { a, b -> cmpKey(numKey(a), numKey(b)) }.last() : '(未找到)' }
+
+tasks.register('checkUpdates') {
+    group = 'help'
+    description = '报告 Kiwi / forgified-fabric-api / NeoForge 在当前 MC 版本上的最新构建（只读）'
+    doLast {
+        def mc = project.minecraft_version.toString()
+        def rows = []
+
+        // Kiwi：Modrinth API 已按发布时间倒序
+        try {
+            def u = "https://api.modrinth.com/v2/project/kiwi/version?loaders=%5B%22neoforge%22%5D&game_versions=%5B%22${mc}%22%5D"
+            def json = new groovy.json.JsonSlurper().parseText(httpText(u))
+            rows << ['Kiwi', project.kiwi_version.toString(), json ? json[0].version_number : '(未找到)']
+        } catch (Exception e) {
+            rows << ['Kiwi', project.kiwi_version.toString(), "查询失败: ${e.message}"]
+        }
+
+        // forgified-fabric-api：sinytra maven
+        try {
+            def u = 'https://maven.su5ed.dev/releases/org/sinytra/forgified-fabric-api/forgified-fabric-api/maven-metadata.xml'
+            def meta = new groovy.xml.XmlSlurper().parseText(httpText(u))
+            def cands = meta.versioning.versions.version*.text().findAll { it.contains("+${mc}") }
+            rows << ['FFAPI', project.forgified_fabric_api_version.toString(), newestOf(cands)]
+        } catch (Exception e) {
+            rows << ['FFAPI', project.forgified_fabric_api_version.toString(), "查询失败: ${e.message}"]
+        }
+
+        // NeoForge：neoforged maven
+        try {
+            def u = 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml'
+            def meta = new groovy.xml.XmlSlurper().parseText(httpText(u))
+            def cands = meta.versioning.versions.version*.text().findAll { it ==~ /\d+\.\d+\.\d+\.\d+/ && it.startsWith(mc + '.') }
+            rows << ['NeoForge', project.neoforge_version.toString(), newestOf(cands)]
+        } catch (Exception e) {
+            rows << ['NeoForge', project.neoforge_version.toString(), "查询失败: ${e.message}"]
+        }
+
+        println ''
+        rows.each { r ->
+            def note = (r[1] == r[2]) ? '已是最新'
+                    : (r[0] == 'NeoForge' ? '有更新，但需先确认没踩 refmap 回归' : '有更新，可升')
+            println String.format('%-9s 当前 %-30s 最新 %-30s %s', r[0], r[1], r[2], note)
+        }
+        println ''
     }
 }

@@ -31,7 +31,7 @@ side="CLIENT"
 
 [[dependencies.pin_tooltips]]
 modId="fabric_api"
-versionRange="[0.154.0,)"
+versionRange="[0.155.3,)"
 side="CLIENT"
 
 [[dependencies.pin_tooltips]]
