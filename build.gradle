@@ -147,3 +147,7 @@ publishMods {
         optional("just-enough-effect-descriptions-jeed")
     }
 }
+
+tasks.named('publishModrinth') {
+    mustRunAfter(tasks.matching { it.name == 'publishCurseforge' })
+}
